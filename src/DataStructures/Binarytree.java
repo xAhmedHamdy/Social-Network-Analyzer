@@ -68,6 +68,60 @@ public class Binarytree {
             min=min.left;
        } 
       return min.key;
-}} 
+}}
+ public String delnode(String key){
+   Node pointernode;
+   Node parent;
+   Node replacement;
+   pointernode=root;
+   parent=pointernode;
+   if(root==null){
+    return null;
+   }
+   while (pointernode!=null) {
+    if(key.compareTo(pointernode.key)>0){
+        parent=pointernode;
+        pointernode=pointernode.right;
+    }
+    else if (key.compareTo(pointernode.key)<0) {
+        parent=pointernode;
+        pointernode=pointernode.left;
+    }
+    else{
+        break;
+    }
+   }
+   if(pointernode==null){
+       return null;
+   }
+   if(pointernode.left!=null && pointernode.right!=null){
+       replacement=pointernode.right;
+       while(replacement.left!=null){
+           replacement=replacement.left;
+       }
+       String newkey=replacement.key;
+       int newvalue=replacement.value;
+       delnode(newkey);
+       pointernode.key=newkey;
+       pointernode.value=newvalue;
+       return key;
+   }
+   if(pointernode.left!=null){
+       replacement=pointernode.left;
+   }
+   else{
+       replacement=pointernode.right;
+   }
+   if(pointernode==root){
+       root=replacement;
+   }
+   else if(parent.left==pointernode){
+       parent.left=replacement;
+   }
+   else{
+       parent.right=replacement;
+   }
+   return key;
+ }
 }
 
