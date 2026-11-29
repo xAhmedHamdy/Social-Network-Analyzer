@@ -151,5 +151,24 @@ private int count(Node node){
     }
     return 1+count(node.left)+count(node.right);
 }
+public java.util.List<String> range(String key1,String key2){
+    java.util.List<String> names=new java.util.ArrayList<>();
+    range(root,key1,key2,names);
+    return names;
+}
+private void range(Node node,String key1,String key2,java.util.List<String> names){
+    if(node==null){
+        return;
+    }
+    if(key1.compareTo(node.key)<0){
+        range(node.left,key1,key2,names);
+    }
+    if(key1.compareTo(node.key)<=0 && key2.compareTo(node.key)>=0){   // taget line that add the name
+        names.add(node.key);
+    }
+    if(key2.compareTo(node.key)>0){
+        range(node.right,key1,key2,names);
+    }
+}
 }
 
