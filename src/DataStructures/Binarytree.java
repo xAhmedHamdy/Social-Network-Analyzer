@@ -123,5 +123,33 @@ public class Binarytree {
    }
    return key;
  }
+ public int countminnodes(String key){
+    int count=0;
+    Node pointer2;
+    pointer2=root;
+    if(root==null){
+        return 0;
+    }
+    while(pointer2!=null){
+        if(key.compareTo(pointer2.key)>0){
+            count=count+1+count(pointer2.left);
+            pointer2=pointer2.right;
+        }
+        else if(key.compareTo(pointer2.key)<0){
+            pointer2=pointer2.left;
+        }
+        else{
+            key=pointer2.key;
+            return count+count(pointer2.left);
+        }
+    }
+    return count;
+}
+private int count(Node node){
+    if(node==null){
+        return 0;
+    }
+    return 1+count(node.left)+count(node.right);
+}
 }
 
