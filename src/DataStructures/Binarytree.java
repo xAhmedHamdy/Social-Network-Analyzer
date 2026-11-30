@@ -1,18 +1,18 @@
 package DataStructures;
-public class Binarytree {
+public class Binarytree<Key extends Comparable<Key>, Value> {
     class Node {
         Node left;
         Node right;
-        String key;
-        int value;
+        Key key;
+        Value value;
 
-        public Node(String key,int value){
+        public Node(Key key,Value value){
             this.key=key;
             this.value=value;
         }
     }
     Node root;
-    public void addnode(String key,int value){
+    public void addnode(Key key,Value value){
         Node newnode=new Node(key,value);
         if(root==null){
             root=newnode;
@@ -40,10 +40,10 @@ public class Binarytree {
             }
         }
     }
-    public Integer search(String key){
+    public Value search(Key key){
         return search(root,key);
     }
-    public Integer search(Node node,String key){
+    public Value search(Node node,Key key){
         if(node==null){
             return null;
         }
@@ -57,7 +57,7 @@ public class Binarytree {
             return node.value;
         }
     }
-    public String getmin(){
+    public Key getmin(){
        Node min;
        if(root==null){
         return null;
@@ -69,7 +69,7 @@ public class Binarytree {
        } 
       return min.key;
 }}
- public String delnode(String key){
+ public Key delnode(Key key){
    Node pointernode;
    Node parent;
    Node replacement;
@@ -99,8 +99,8 @@ public class Binarytree {
        while(replacement.left!=null){
            replacement=replacement.left;
        }
-       String newkey=replacement.key;
-       int newvalue=replacement.value;
+       Key newkey=replacement.key;
+       Value newvalue=replacement.value;
        delnode(newkey);
        pointernode.key=newkey;
        pointernode.value=newvalue;
@@ -123,7 +123,7 @@ public class Binarytree {
    }
    return key;
  }
- public int countminnodes(String key){
+ public int countminnodes(Key key){
     int count=0;
     Node pointer2;
     pointer2=root;
@@ -151,12 +151,12 @@ private int count(Node node){
     }
     return 1+count(node.left)+count(node.right);
 }
-public java.util.List<String> range(String key1,String key2){
-    java.util.List<String> names=new java.util.ArrayList<>();
+public java.util.List<Key> range(Key key1,Key key2){
+    java.util.List<Key> names=new java.util.ArrayList<>();
     range(root,key1,key2,names);
     return names;
 }
-private void range(Node node,String key1,String key2,java.util.List<String> names){
+private void range(Node node,Key key1,Key key2,java.util.List<Key> names){
     if(node==null){
         return;
     }
