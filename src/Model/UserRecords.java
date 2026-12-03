@@ -39,4 +39,11 @@ public class UserRecords {
         public int size() {
         return count;
     }
+    public java.util.List<String> autocomplete(String first_char) {
+    String start_part=first_char; 
+    String end_paString=first_char + "zzzz";
+    return names.range(start_part,end_paString);
+}
+
+    
 }
