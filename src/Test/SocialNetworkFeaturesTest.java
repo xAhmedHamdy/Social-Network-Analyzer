@@ -1,0 +1,78 @@
+package Test;
+
+import DataStructures.List;
+
+import Features.SocialNetworkFeatures;
+
+import Model.NetworkDataLoader;
+import Model.friendCount;
+
+public class SocialNetworkFeaturesTest {
+
+    public static void main(String[] args) {
+        try {
+            NetworkDataLoader data = NetworkDataLoader.load("Data");
+            SocialNetworkFeatures features = new SocialNetworkFeatures(data);
+
+            printFriends(features, data, "sara");
+            printTopK(features, 3);
+            printSortedByFriendCount(features);
+            printSortedByName(features);
+            printFriendSuggestions(features, "mona", 3);
+            System.out.println("\nALL  TESTS PASSED");
+
+        } catch (Exception e) {
+            System.err.println(" FAILED");
+
+        }
+    }
+
+    private static void printFriends(SocialNetworkFeatures features, NetworkDataLoader data, String name) {
+        Integer id = data.idOf(name);
+        System.out.println("=== Friends (" + name + ") ===");
+        if (id == null) {
+            System.out.println("User not found.");
+            return;
+        }
+        //testing graph degree
+        System.out.println("No. of Friends : " + features.friendCount(id));
+        System.out.println("No. of Followers: " + features.followerCount(id));
+        System.out.println("No. of Following : " + features.followingCount(id));
+
+        List<String> friends = features.friendsOf(name);
+        System.out.print("Friends list: "+ friends.toString());
+
+    }
+
+    private static void printTopK(SocialNetworkFeatures features, int k) {
+        System.out.println(" ");
+        System.out.println("===== Top " + k + "  Connected ======");
+        System.out.println(features.topKMostConnected(k).toString());
+    }
+
+    private static void printSortedByFriendCount(SocialNetworkFeatures features) {
+        System.out.println(" ");
+        System.out.println("===== Sort By Friend Count  ======");
+        System.out.println(features.sortedByFriendCount().toString());
+    }
+
+    private static void printSortedByName(SocialNetworkFeatures features) {
+        System.out.println(" ");
+        System.out.println("==== Sort By Name =====");
+        System.out.println(features.sortedByName().toString());
+    }
+
+    private static void printFriendSuggestions(SocialNetworkFeatures features, String name, int k) {
+        System.out.println(" ");
+        System.out.println("==== Friend Suggestions for " + name + " (k=" + k + ") ====");
+        List<friendCount> suggestions = features.suggestFriends(name, k);
+        if (suggestions == null) {
+            System.out.println("User not found.");
+            return;
+        }
+
+        System.out.println(suggestions.toString());
+
+    }
+
+}

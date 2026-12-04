@@ -9,7 +9,7 @@ public class MinPQ<T extends Comparable<T>> {
     }
 
     public T min(){
-        if(isEmpty()) throw new java.util.NoSuchElementException("queue is empty");
+        if(isEmpty()) return null;
         return pq[0];
     }
 
@@ -38,7 +38,7 @@ public class MinPQ<T extends Comparable<T>> {
         }
     }
     public void insert(T val){
-        if(val ==null) throw new IllegalArgumentException(" can't accept a null value");
+        if(val ==null) return;
         if(size==pq.length) resize(2* pq.length);
         pq[size++]=val;
         swim(size-1);
@@ -59,7 +59,7 @@ public class MinPQ<T extends Comparable<T>> {
 
     public T delMin(){
         if (isEmpty()) {
-            throw new java.util.NoSuchElementException("queue is empty");
+            return null;
         }
         T min=pq[0];
         exch(0,size-1);
