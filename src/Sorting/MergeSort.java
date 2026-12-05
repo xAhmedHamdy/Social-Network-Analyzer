@@ -13,6 +13,9 @@ public class MergeSort<T extends Comparable<T>> {
             int mid =(l+r)/2;
             sort(a,aux,l,mid);
             sort(a,aux,mid+1,r);
+            if (!less( (T)a[mid + 1],(T) a[mid])) {
+                return;
+            }
             merge(a,aux,l,mid,r);
 
         }
@@ -33,6 +36,9 @@ public class MergeSort<T extends Comparable<T>> {
         }
 
 
+    }
+    private boolean less (T l , T r){
+        return l.compareTo(r)<0;
     }
 
 

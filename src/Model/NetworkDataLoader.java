@@ -47,6 +47,7 @@ public class NetworkDataLoader {
         for (String[] row : userRows) {
             data.users.adduser(row[1]);
         }
+        System.out.println("rows = " + userRows.size() + ", stored = " + data.users.size());
 
         //forming friendship graph
         for (String[] row : readRows(dir + "/friendships.csv")) {

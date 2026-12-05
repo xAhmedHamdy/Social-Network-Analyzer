@@ -24,7 +24,11 @@ public class friendCount implements Comparable<friendCount> {
     }
     @Override
     public int compareTo(friendCount other) {
+        if(this.Friendcount !=other.Friendcount ) {
             return Integer.compare(this.Friendcount, other.Friendcount);
+        }
+        return other.name.compareTo(this.name);
+
     }
 
 }

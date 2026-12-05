@@ -14,15 +14,20 @@ public class SocialNetworkFeaturesTest {
             NetworkDataLoader data = NetworkDataLoader.load("Data");
             SocialNetworkFeatures features = new SocialNetworkFeatures(data);
 
+
+
             printFriends(features, data, "sara");
             printTopK(features, 3);
             printSortedByFriendCount(features);
             printSortedByName(features);
             printFriendSuggestions(features, "mona", 3);
+            printShortestPath(features,"sara","mona");
             System.out.println("\nALL  TESTS PASSED");
 
         } catch (Exception e) {
+
             System.err.println(" FAILED");
+            e.printStackTrace(System.out);
 
         }
     }
@@ -75,4 +80,14 @@ public class SocialNetworkFeaturesTest {
 
     }
 
+    private static void printShortestPath(SocialNetworkFeatures features, String x,String y) {
+        System.out.println(" ");
+        System.out.println("==== ShortestPaths ====");
+        if(features.shortestPathFriend(x,y) !=null) {
+            System.out.println(features.shortestPathFriend(x, y).toString());
+        }
+        if(features.shortestPathFollow(x,y) !=null){
+            System.out.println(features.shortestPathFollow(x, y).toString());
+        }
+    }
 }
