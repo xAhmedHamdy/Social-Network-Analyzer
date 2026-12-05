@@ -1,6 +1,7 @@
 package Features;
 
 import DataStructures.List;
+import DataStructures.Stack;
 import DataStructures.TopK;
 import Graphs.BFS;
 import Graphs.Graph;
@@ -21,10 +22,12 @@ public class SocialNetworkFeatures {
     }
 
     public int followerCount(int id) {
+
         return data.getFollowsDigraph().indegree(id);
     }
 
     public int followingCount(int id) {
+
         return data.getFollowsDigraph().outdegree(id);
     }
 
@@ -43,7 +46,7 @@ public class SocialNetworkFeatures {
         int n = data.userCount();
         friendCount[] all = new friendCount[n];
         for (int v = 0; v < n; v++) {
-            all[v] = new friendCount(v, data.nameOf(v), friendCount(v));
+            all[v] = new friendCount(v, data.nameOf(v), this.friendCount(v));
         }
         return all;
     }
@@ -89,27 +92,30 @@ public class SocialNetworkFeatures {
 
     public List<friendCount> suggestFriends(String name, int k) {
         Integer id = data.idOf(name);
-        if (id == null)
+        if (id == null) {
+            IO.println("user doesn't exists so, can't suggest any");
             return null;
-
+        }
         Graph friends = data.getFriendsGraph();
-        BFS bfs = new BFS(data.getFriendsGraph(), id);
         int n = data.userCount();
-
+        boolean[] excluded=new boolean[n];
+        excluded[id]=true;
+        for (int Friend : friends.adj(id)) {
+            excluded[Friend]=true;
+        }
+        int suggestednum = 0;
         int[] mutual = new int[n];
         for (int Friend : friends.adj(id)) {
             for (int fof : friends.adj(Friend)) {
-                if (fof != id && bfs.distTo(fof) == 2) {
+                if (!excluded[fof] ) {
                     mutual[fof]++;
+                    if(mutual[fof]==1){
+                        suggestednum++;
+                    }
                 }
             }
         }
-        int suggestednum = 0;
-        for (int w = 0; w < mutual.length; w++) {
-            if (mutual[w] > 0) {
-                suggestednum++;
-            }
-        }
+
         friendCount[] suggested = new friendCount[suggestednum];
         int m = 0;
         for (int w = 0; w < mutual.length; w++) {
@@ -118,14 +124,14 @@ public class SocialNetworkFeatures {
             }
         }
         k = Math.max(0, Math.min(k, suggested.length));
-        List<friendCount> suggestedUsers = new List<>();
+        List<friendCount> TopsuggestedUsers = new List<>();
         if (k == 0)
-            return suggestedUsers;
+            return TopsuggestedUsers;
         friendCount[] top = TopK.topK(suggested, new friendCount[k], k);
         for (friendCount u : top) {
-            suggestedUsers.add(u);
+            TopsuggestedUsers.add(u);
         }
-        return suggestedUsers;
+        return TopsuggestedUsers;
 
     }
 
@@ -147,5 +153,39 @@ public class SocialNetworkFeatures {
 
         return communities;
     }
+    private List<Integer> getPath(BFS bfs ,int targetId){
+        if(!bfs.hasPathTo( targetId)){
+            IO.println("there's no path between them");
+            return null;
+        }
+        Stack<Integer> path = bfs.pathTo(targetId);
+        List<Integer> outpath= new List();
+        while(!path.isEmpty()){
+            outpath.add(path.pop());
+        }
+        return outpath;
+    }
+
+    public List<Integer> shortestPathFriend(String source, String target){
+        Integer ids= data.idOf(source);
+        Integer idD= data.idOf(target);
+        if(ids == null || idD == null){
+            IO.println("no such user exists");
+            return null;
+        }
+        BFS bfs= new BFS(data.getFriendsGraph() ,ids);
+        return getPath(bfs,idD);
+    }
+    public List<Integer> shortestPathFollow(String source, String target){
+        Integer ids= data.idOf(source);
+        Integer idD= data.idOf(target);
+        if(ids == null || idD == null){
+            IO.println("no such user exists");
+            return null;
+        }
+        BFS bfs= new BFS(data.getFollowsDigraph() ,ids);
+        return getPath(bfs,idD);
+    }
+
 
 }
