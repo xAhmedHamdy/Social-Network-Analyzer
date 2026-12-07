@@ -22,6 +22,7 @@ public class SocialNetworkFeaturesTest {
             printSortedByName(features);
             printFriendSuggestions(features, "mona", 3);
             printShortestPath(features,"sara","mona");
+            printMstClusters(features);
             System.out.println("\nALL  TESTS PASSED");
 
         } catch (Exception e) {
@@ -90,4 +91,19 @@ public class SocialNetworkFeaturesTest {
             System.out.println(features.shortestPathFollow(x, y).toString());
         }
     }
+    private static void printMstClusters(SocialNetworkFeatures features){
+        System.out.println(" ");
+        System.out.println("==== user Clusters ====");
+        List<String>[] Clusters= features.userCluster(6);
+
+        for (int i = 0; i < Clusters.length; i++) {
+            System.out.println("Cluster " + (i + 1) + ":");
+
+            for (int j = 0; j < Clusters[i].size(); j++) {
+                System.out.println("  " + Clusters[i].get(j));
+            }
+        }
+    }
+
+
 }
