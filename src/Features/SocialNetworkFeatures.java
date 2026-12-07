@@ -3,9 +3,7 @@ package Features;
 import DataStructures.List;
 import DataStructures.Stack;
 import DataStructures.TopK;
-import Graphs.BFS;
-import Graphs.Graph;
-import Graphs.CC;
+import Graphs.*;
 import Model.NetworkDataLoader;
 import Model.friendCount;
 import Sorting.MergeSort;
@@ -185,6 +183,48 @@ public class SocialNetworkFeatures {
         }
         BFS bfs= new BFS(data.getFollowsDigraph() ,ids);
         return getPath(bfs,idD);
+    }
+    public List<String>[]userCluster(int numberOfClusters){
+
+        WeightedGraph g= data.getFriendsWeightedGraph();
+        primMst prim=new primMst(g,g.V());
+        CC originalCC = new CC(data.getFriendsGraph());
+        int initialComponents = originalCC.count();
+        if (numberOfClusters < initialComponents ||
+                numberOfClusters > data.userCount()) {
+
+            throw new IllegalArgumentException("Number of clusters must be between "+ initialComponents + " and " + data.userCount()
+            );
+
+
+        }
+
+        int edgesRemovedNum= numberOfClusters - initialComponents;
+        Edge[] edges = prim.edgesArr();
+        MergeSort<Edge> sort =new MergeSort<>();
+        sort.sort(edges);
+
+        Graph clusterGraph=new Graph(data.userCount());
+        for (int i = 0; i < edges.length - edgesRemovedNum; i++) {
+            Edge e = edges[i];
+            int v = e.either();
+            int w = e.other(v);
+            clusterGraph.addEdge(v, w);
+        }
+        CC cc = new CC(clusterGraph);
+        int count = cc.count();
+        List<String>[] Clusters=(List<String>[]) new List[count];
+        for (int i = 0; i < count; i++) {
+            Clusters[i] = new List<>();
+        }
+
+        int n = data.userCount();
+        for (int u = 0; u < n; u++) {
+            int commId = cc.id(u);
+            Clusters[commId].add(data.nameOf(u));
+        }
+
+        return Clusters;
     }
 
 

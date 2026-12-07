@@ -2,7 +2,10 @@ package Test;
 
 
 import Graphs.Digraph;
+import Graphs.Edge;
 import Graphs.Graph;
+import Graphs.WeightedGraph;
+import Graphs.primMst;
 import Model.NetworkDataLoader;
 
 public class FullNetworkTest {
@@ -34,6 +37,41 @@ public class FullNetworkTest {
                 }
                 System.out.println();
             }
+
+
+            //testing  FRIENDSweighted  GRAPH
+            System.out.println(" ");
+            System.out.println("========  FRIENDS weighted GRAPH ==========");
+            WeightedGraph friendsweighted = data.getFriendsWeightedGraph();
+            System.out.println("Vertices : " + friendsweighted.V() + " -- Edges: " + friendsweighted.E());
+            for (int userId = 0; userId < data.userCount();userId++) {
+                for (Edge e: friendsweighted.adj(userId)) { int otherId = e.other(userId);
+                    System.out.println(data.nameOf(userId)+" friend with "+ data.nameOf( otherId) + " their cost " + e.weight());
+                }
+                System.out.println();
+            }
+
+            WeightedGraph graph = data.getFriendsWeightedGraph();
+
+            primMst prim = new primMst(graph, graph.V());
+
+            System.out.println("======== MINIMUM SPANNING  ========");
+
+                for (int i = 0; i < prim.getMst().size(); i++) {
+
+                Edge e = prim.getMst().get(i);
+
+                int v = e.either();
+                int w = e.other(v);
+
+
+                System.out.println(
+                        data.nameOf(v) + " -- "
+                                + data.nameOf(w)
+                                + " | Cost: " + e.weight()
+                );}
+
+
 
             // testing FOLLOWS DIGRAPH
             System.out.println(" ");

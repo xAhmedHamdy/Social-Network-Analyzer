@@ -5,17 +5,20 @@ import java.io.IOException;
 
 import DataStructures.List;
 import Graphs.Digraph;
+import Graphs.Edge;
 import Graphs.Graph;
+import Graphs.WeightedGraph;
 
 public class NetworkDataLoader {
     private final UserRecords users = new UserRecords();
     private final Graph friends;
+    private final WeightedGraph friendsWeighted;
     private final Digraph follows;
 
     private NetworkDataLoader(int n) {
         this.friends = new Graph(n);
         this.follows = new Digraph(n);
-
+        this.friendsWeighted = new WeightedGraph(n);
     }
 
     private static List<String[]> readRows(String file) throws IOException {
@@ -56,6 +59,17 @@ public class NetworkDataLoader {
             data.friends.addEdge(user1, user2);
 
         }
+        //forming weighted friendship graph
+        for (String[] row : readRows(dir + "/friendships.csv")) {
+            int user1= Integer.parseInt(row[0]);
+            int user2 = Integer.parseInt(row[1]);
+            int interactions=Integer.parseInt(row[2]);
+            double cost=1.0 / (1.0 + interactions);
+            Edge e=new Edge(user1,user2,cost);
+            data.friendsWeighted.addEdge(e);
+
+        }
+
 
         //forming followers graph
         for (String[] row : readRows(dir + "/follows.csv")) {
@@ -91,5 +105,8 @@ public class NetworkDataLoader {
 
     public Digraph getFollowsDigraph() {
         return follows;
+    }
+    public WeightedGraph getFriendsWeightedGraph() {
+        return friendsWeighted;
     }
 }
