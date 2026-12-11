@@ -1,11 +1,7 @@
 package Test;
 
 
-import Graphs.Digraph;
-import Graphs.Edge;
-import Graphs.Graph;
-import Graphs.WeightedGraph;
-import Graphs.primMst;
+import Graphs.*;
 import Model.NetworkDataLoader;
 
 public class FullNetworkTest {
@@ -34,6 +30,26 @@ public class FullNetworkTest {
                 System.out.print("  " + data.nameOf(userId) + " (" + userId + ") -> ");
                 for (int friendId : friends.adj(userId)) {
                     System.out.print(data.nameOf(friendId) + "(" + friendId + ") ");
+                }
+                System.out.println();
+            }
+
+
+            //testing  Follow weighted  GRAPH
+            System.out.println(" ");
+            System.out.println("========  Follow weighted GRAPH ==========");
+            EdgeWeightedDigraph followsweighted = data.getFollowWeightedDiGraph();
+            System.out.println("Vertices : " + followsweighted.V() + " -- Edges: " + followsweighted.E());
+            for (int userId = 0; userId < data.userCount();userId++) {
+                for (DiEdge e: followsweighted.adj(userId)) {
+                    int followerId = e.from();
+                    int followingId = e.to();
+
+                    System.out.println(
+                            data.nameOf(followerId) + " follows "
+                                    + data.nameOf(followingId)
+                                    + " with cost: " + e.weight()
+                    );
                 }
                 System.out.println();
             }

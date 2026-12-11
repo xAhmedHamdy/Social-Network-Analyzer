@@ -4,21 +4,20 @@ import java.io.FileReader;
 import java.io.IOException;
 
 import DataStructures.List;
-import Graphs.Digraph;
-import Graphs.Edge;
-import Graphs.Graph;
-import Graphs.WeightedGraph;
+import Graphs.*;
 
 public class NetworkDataLoader {
     private final UserRecords users = new UserRecords();
     private final Graph friends;
     private final WeightedGraph friendsWeighted;
+    private final EdgeWeightedDigraph followWeighted;
     private final Digraph follows;
 
     private NetworkDataLoader(int n) {
         this.friends = new Graph(n);
         this.follows = new Digraph(n);
         this.friendsWeighted = new WeightedGraph(n);
+        this.followWeighted=new EdgeWeightedDigraph(n);
     }
 
     private static List<String[]> readRows(String file) throws IOException {
@@ -59,14 +58,26 @@ public class NetworkDataLoader {
             data.friends.addEdge(user1, user2);
 
         }
+
         //forming weighted friendship graph
         for (String[] row : readRows(dir + "/friendships.csv")) {
             int user1= Integer.parseInt(row[0]);
             int user2 = Integer.parseInt(row[1]);
             int interactions=Integer.parseInt(row[2]);
-            double cost=1.0 / (1.0 + interactions);
+            double cost=1.0 /  (interactions);
             Edge e=new Edge(user1,user2,cost);
             data.friendsWeighted.addEdge(e);
+
+        }
+
+        //forming weighted follow graph
+        for (String[] row : readRows(dir + "/follows.csv")) {
+            int follower= Integer.parseInt(row[0]);
+            int following = Integer.parseInt(row[1]);
+            int interactions=Integer.parseInt(row[2]);
+            double cost=1.0 /  (interactions);
+            DiEdge e=new DiEdge(follower,following,cost);
+            data.followWeighted.addEdge(e);
 
         }
 
@@ -109,4 +120,9 @@ public class NetworkDataLoader {
     public WeightedGraph getFriendsWeightedGraph() {
         return friendsWeighted;
     }
+    public EdgeWeightedDigraph getFollowWeightedDiGraph() {
+        return followWeighted;
+    }
+
+
 }

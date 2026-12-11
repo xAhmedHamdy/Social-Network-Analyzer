@@ -4,6 +4,8 @@ import DataStructures.List;
 
 import Features.SocialNetworkFeatures;
 
+
+import Model.FollowPath;
 import Model.NetworkDataLoader;
 import Model.friendCount;
 
@@ -23,6 +25,7 @@ public class SocialNetworkFeaturesTest {
             printFriendSuggestions(features, "mona", 3);
             printShortestPath(features,"sara","mona");
             printMstClusters(features);
+            printFollowPath( features);
             System.out.println("\nALL  TESTS PASSED");
 
         } catch (Exception e) {
@@ -104,6 +107,36 @@ public class SocialNetworkFeaturesTest {
             }
         }
     }
+    private static void printFollowPath(SocialNetworkFeatures features){
+        System.out.println(" ");
+        System.out.println("==== Follow  Path====");
+        FollowPath path= features.strongestFollowPath("lina","omar");
+        if (!path.isFound()) {
+            System.out.println("No path exists!");
+            return;
+        }
+
+        System.out.println("path found  " );
+            System.out.println("number of hops: " +path.getHops());
+            System.out.println("total interactions: " +path.getInteractions());
+            System.out.println("total Cost: " +path.getTotalCost());
+            String users = "";
+
+            for(int i=0;i<path.getUsers().size();i++){
+                users += path.getUsers().get(i);
+
+                if (i < path.getUsers().size() - 1) {
+                    users += " -> ";
+                }
+            }
+            System.out.println("users path: " +users);
+
+
+
+
+
+    }
+
 
 
 }

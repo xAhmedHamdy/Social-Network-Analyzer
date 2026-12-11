@@ -4,9 +4,12 @@ import DataStructures.List;
 import DataStructures.Stack;
 import DataStructures.TopK;
 import Graphs.*;
+import Model.FollowPath;
 import Model.NetworkDataLoader;
 import Model.friendCount;
 import Sorting.MergeSort;
+
+import javax.swing.*;
 
 public class SocialNetworkFeatures {
     private final NetworkDataLoader data;
@@ -226,6 +229,33 @@ public class SocialNetworkFeatures {
 
         return Clusters;
     }
+
+    public FollowPath strongestFollowPath(String source , String target){
+        Integer ids= data.idOf(source);
+        Integer idD= data.idOf(target);
+        if(ids == null || idD == null){
+            IO.println("no such user exists");
+            return null;
+        }
+        EdgeWeightedDigraph g= data.getFollowWeightedDiGraph();
+        Dijkstra dijkstra=new Dijkstra(g,ids);
+        if(!dijkstra.hasPathTo(idD)){
+            IO.println("no path between them");
+            return new FollowPath(false,new List<>(), Double.POSITIVE_INFINITY,0);
+
+        }else{
+            List<String> users=new List<>();
+            users.add(data.nameOf(ids));
+            for(DiEdge e: dijkstra.pathTo(idD)){
+                int w=e.to();
+                users.add(data.nameOf(w));
+            }
+            int hops=users.size()-1;
+            return new FollowPath(true,users, dijkstra.distTo(idD),hops );
+
+        }
+    }
+
 
 
 }
