@@ -51,43 +51,28 @@ public class NetworkDataLoader {
         }
         System.out.println("rows = " + userRows.size() + ", stored = " + data.users.size());
 
-        //forming friendship graph [id1 , id2]
+        // forming both unweighted & weighted friendship graphs in one pass
         for (String[] row : readRows(dir + "/friendships.csv")) {
             int user1= Integer.parseInt(row[0]);
             int user2 = Integer.parseInt(row[1]);
+            int interactions = Integer.parseInt(row[2]);
+
             data.friends.addEdge(user1, user2);
 
+            double cost = 1.0 / interactions;
+            data.friendsWeighted.addEdge(new Edge(user1, user2, cost));
         }
 
-        //forming weighted friendship graph [id1 , id2 , interactions]
-        for (String[] row : readRows(dir + "/friendships.csv")) {
-            int user1= Integer.parseInt(row[0]);
-            int user2 = Integer.parseInt(row[1]);
-            int interactions=Integer.parseInt(row[2]);
-            double cost = interactions == 0 ? Double.POSITIVE_INFINITY : 1.0 / interactions;
-            Edge e=new Edge(user1,user2,cost);
-            data.friendsWeighted.addEdge(e);
-
-        }
-
-        //forming weighted follow graph [id1 , id2 , interactions]
-        for (String[] row : readRows(dir + "/follows.csv")) {
-            int follower= Integer.parseInt(row[0]);
-            int following = Integer.parseInt(row[1]);
-            int interactions=Integer.parseInt(row[2]);
-            double cost = interactions == 0 ? Double.POSITIVE_INFINITY : 1.0 / interactions;
-            DiEdge e=new DiEdge(follower,following,cost);
-            data.followWeighted.addEdge(e);
-
-        }
-
-
-        //forming followers graph [id1 , id2 ]
+        // forming both unweighted & weighted follow digraphs in one pass
         for (String[] row : readRows(dir + "/follows.csv")) {
             int follower = Integer.parseInt(row[0]);
             int following = Integer.parseInt(row[1]);
+            int interactions = Integer.parseInt(row[2]);
 
             data.follows.addEdge(follower, following);
+
+            double cost = 1.0 / interactions;
+            data.followWeighted.addEdge(new DiEdge(follower, following, cost));
         }
 
         return data;
@@ -107,7 +92,7 @@ public class NetworkDataLoader {
         if( u == null ){
             return null;
         }
-        return u.getname();
+        return u.getName();
     }
 
     public Graph getFriendsGraph() {
@@ -124,5 +109,12 @@ public class NetworkDataLoader {
         return followWeighted;
     }
 
+    public List<User> autocomplete(String prefix) {
+        return users.autocomplete(prefix);
+    }
+
+    public List<User> usersWithName(String name) {
+        return users.getUsersByName(name);
+    }
 
 }
