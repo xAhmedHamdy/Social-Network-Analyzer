@@ -9,11 +9,11 @@ public class User {
         this.id = id;
     }
 
-    public int getid() {
+    public int getId() {
         return id;
     }
 
-    public String getname() {
+    public String getName() {
         return name;
     }
 }
