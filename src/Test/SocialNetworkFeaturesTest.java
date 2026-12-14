@@ -4,7 +4,6 @@ import DataStructures.List;
 
 import Features.SocialNetworkFeatures;
 
-
 import Model.FollowPath;
 import Model.NetworkDataLoader;
 import Model.friendCount;
@@ -16,16 +15,14 @@ public class SocialNetworkFeaturesTest {
             NetworkDataLoader data = NetworkDataLoader.load("Data");
             SocialNetworkFeatures features = new SocialNetworkFeatures(data);
 
-
-
             printFriends(features, data, "sara");
             printTopK(features, 3);
             printSortedByFriendCount(features);
             printSortedByName(features);
             printFriendSuggestions(features, "mona", 3);
-            printShortestPath(features,"sara","mona");
+            printShortestPath(features, "sara", "mona");
             printMstClusters(features);
-            printFollowPath( features);
+            printFollowPath(features);
             System.out.println("\nALL  TESTS PASSED");
 
         } catch (Exception e) {
@@ -43,13 +40,13 @@ public class SocialNetworkFeaturesTest {
             System.out.println("User not found.");
             return;
         }
-        //testing graph degree
+        // testing graph degree
         System.out.println("No. of Friends : " + features.friendCount(id));
         System.out.println("No. of Followers: " + features.followerCount(id));
         System.out.println("No. of Following : " + features.followingCount(id));
 
         List<String> friends = features.friendsOf(name);
-        System.out.print("Friends list: "+ friends.toString());
+        System.out.print("Friends list: " + friends.toString());
 
     }
 
@@ -84,20 +81,21 @@ public class SocialNetworkFeaturesTest {
 
     }
 
-    private static void printShortestPath(SocialNetworkFeatures features, String x,String y) {
+    private static void printShortestPath(SocialNetworkFeatures features, String x, String y) {
         System.out.println(" ");
         System.out.println("==== ShortestPaths ====");
-        if(features.shortestPathFriend(x,y) !=null) {
+        if (features.shortestPathFriend(x, y) != null) {
             System.out.println(features.shortestPathFriend(x, y).toString());
         }
-        if(features.shortestPathFollow(x,y) !=null){
+        if (features.shortestPathFollow(x, y) != null) {
             System.out.println(features.shortestPathFollow(x, y).toString());
         }
     }
-    private static void printMstClusters(SocialNetworkFeatures features){
+
+    private static void printMstClusters(SocialNetworkFeatures features) {
         System.out.println(" ");
         System.out.println("==== user Clusters ====");
-        List<String>[] Clusters= features.userCluster(6);
+        List<String>[] Clusters = features.userCluster(6);
 
         for (int i = 0; i < Clusters.length; i++) {
             System.out.println("Cluster " + (i + 1) + ":");
@@ -107,36 +105,31 @@ public class SocialNetworkFeaturesTest {
             }
         }
     }
-    private static void printFollowPath(SocialNetworkFeatures features){
+
+    private static void printFollowPath(SocialNetworkFeatures features) {
         System.out.println(" ");
         System.out.println("==== Follow  Path====");
-        FollowPath path= features.strongestFollowPath("lina","omar");
+        FollowPath path = features.strongestFollowPath("lina", "omar");
         if (!path.isFound()) {
             System.out.println("No path exists!");
             return;
         }
 
-        System.out.println("path found  " );
-            System.out.println("number of hops: " +path.getHops());
-            System.out.println("total interactions: " +path.getInteractions());
-            System.out.println("total Cost: " +path.getTotalCost());
-            String users = "";
+        System.out.println("path found  ");
+        System.out.println("number of hops: " + path.getHops());
+        System.out.println("total interactions: " + path.getInteractions());
+        System.out.println("total Cost: " + path.getTotalCost());
+        String users = "";
 
-            for(int i=0;i<path.getUsers().size();i++){
-                users += path.getUsers().get(i);
+        for (int i = 0; i < path.getUsers().size(); i++) {
+            users += path.getUsers().get(i);
 
-                if (i < path.getUsers().size() - 1) {
-                    users += " -> ";
-                }
+            if (i < path.getUsers().size() - 1) {
+                users += " -> ";
             }
-            System.out.println("users path: " +users);
-
-
-
-
+        }
+        System.out.println("users path: " + users);
 
     }
-
-
 
 }

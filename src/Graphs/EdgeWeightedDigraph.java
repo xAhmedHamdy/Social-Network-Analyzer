@@ -1,7 +1,5 @@
 package Graphs;
 
-
-
 import DataStructures.List;
 
 public class EdgeWeightedDigraph {
@@ -12,7 +10,6 @@ public class EdgeWeightedDigraph {
     private int[] indegree;
 
     public EdgeWeightedDigraph(int V) {
-
 
         this.V = V;
         this.E = 0;

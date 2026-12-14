@@ -11,12 +11,11 @@ import java.util.Iterator;
 
 public class Bag<Item> implements Iterable<Item> {
     private Node head;
-    private int size=0;
+    private int size = 0;
 
     private class Node {
         private Item item;
         private Node next;
-
 
         public Node(Item item, Node next) {
             this.item = item;
@@ -37,7 +36,8 @@ public class Bag<Item> implements Iterable<Item> {
         head = new Node(item, head);
         size++;
     }
-    public int size(){
+
+    public int size() {
         return size;
     }
 

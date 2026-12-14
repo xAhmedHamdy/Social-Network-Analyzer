@@ -1,4 +1,5 @@
 package Model;
+
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
@@ -17,7 +18,7 @@ public class NetworkDataLoader {
         this.friends = new Graph(n);
         this.follows = new Digraph(n);
         this.friendsWeighted = new WeightedGraph(n);
-        this.followWeighted=new EdgeWeightedDigraph(n);
+        this.followWeighted = new EdgeWeightedDigraph(n);
     }
 
     private static List<String[]> readRows(String file) throws IOException {
@@ -27,14 +28,16 @@ public class NetworkDataLoader {
             boolean Header = true;
             while ((line = br.readLine()) != null) {
                 line = line.trim();
-                if (line.isEmpty()) continue;
-                //to skip the header row
+                if (line.isEmpty())
+                    continue;
+                // to skip the header row
                 if (Header) {
                     Header = false;
                     continue;
                 }
                 String[] p = line.split(",");
-                for (int i = 0; i < p.length; i++) p[i] = p[i].trim();
+                for (int i = 0; i < p.length; i++)
+                    p[i] = p[i].trim();
                 rows.add(p);
             }
         }
@@ -45,44 +48,43 @@ public class NetworkDataLoader {
         List<String[]> userRows = readRows(dir + "/users.csv");
         NetworkDataLoader data = new NetworkDataLoader(userRows.size());
 
-        //adding userRecords
+        // adding userRecords
         for (String[] row : userRows) {
             data.users.adduser(row[1]);
         }
         System.out.println("rows = " + userRows.size() + ", stored = " + data.users.size());
 
-        //forming friendship graph
+        // forming friendship graph
         for (String[] row : readRows(dir + "/friendships.csv")) {
-            int user1= Integer.parseInt(row[0]);
+            int user1 = Integer.parseInt(row[0]);
             int user2 = Integer.parseInt(row[1]);
             data.friends.addEdge(user1, user2);
 
         }
 
-        //forming weighted friendship graph
+        // forming weighted friendship graph
         for (String[] row : readRows(dir + "/friendships.csv")) {
-            int user1= Integer.parseInt(row[0]);
+            int user1 = Integer.parseInt(row[0]);
             int user2 = Integer.parseInt(row[1]);
-            int interactions=Integer.parseInt(row[2]);
-            double cost=1.0 /  (interactions);
-            Edge e=new Edge(user1,user2,cost);
+            int interactions = Integer.parseInt(row[2]);
+            double cost = 1.0 / (interactions);
+            Edge e = new Edge(user1, user2, cost);
             data.friendsWeighted.addEdge(e);
 
         }
 
-        //forming weighted follow graph
+        // forming weighted follow graph
         for (String[] row : readRows(dir + "/follows.csv")) {
-            int follower= Integer.parseInt(row[0]);
+            int follower = Integer.parseInt(row[0]);
             int following = Integer.parseInt(row[1]);
-            int interactions=Integer.parseInt(row[2]);
-            double cost=1.0 /  (interactions);
-            DiEdge e=new DiEdge(follower,following,cost);
+            int interactions = Integer.parseInt(row[2]);
+            double cost = 1.0 / (interactions);
+            DiEdge e = new DiEdge(follower, following, cost);
             data.followWeighted.addEdge(e);
 
         }
 
-
-        //forming followers graph
+        // forming followers graph
         for (String[] row : readRows(dir + "/follows.csv")) {
             int follower = Integer.parseInt(row[0]);
             int following = Integer.parseInt(row[1]);
@@ -92,7 +94,6 @@ public class NetworkDataLoader {
 
         return data;
     }
-
 
     public int userCount() {
         return users.size();
@@ -104,7 +105,7 @@ public class NetworkDataLoader {
 
     public String nameOf(int id) {
         User u = users.getUser(id);
-        if( u == null ){
+        if (u == null) {
             return null;
         }
         return u.getname();
@@ -117,12 +118,13 @@ public class NetworkDataLoader {
     public Digraph getFollowsDigraph() {
         return follows;
     }
+
     public WeightedGraph getFriendsWeightedGraph() {
         return friendsWeighted;
     }
+
     public EdgeWeightedDigraph getFollowWeightedDiGraph() {
         return followWeighted;
     }
-
 
 }

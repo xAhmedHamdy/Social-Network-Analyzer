@@ -1,6 +1,6 @@
 package Graphs;
 
-public class Edge implements Comparable<Edge>{
+public class Edge implements Comparable<Edge> {
     private final int v;
     private final int w;
     private final double weight;
@@ -10,29 +10,30 @@ public class Edge implements Comparable<Edge>{
         this.w = w;
         this.weight = weight;
     }
-    public double weight(){
+
+    public double weight() {
         return weight;
     }
-    public int either(){
+
+    public int either() {
         return v;
     }
-    public int other(int vertex){
-        if(vertex==w){
+
+    public int other(int vertex) {
+        if (vertex == w) {
             return v;
-        }
-        else if (vertex==v){
+        } else if (vertex == v) {
             return w;
-        }else{
+        } else {
             throw new IllegalArgumentException("this is not a valid vertex");
         }
     }
 
-
-
     @Override
     public int compareTo(Edge that) {
-        return Double.compare(this.weight,that.weight);
+        return Double.compare(this.weight, that.weight);
     }
+
     @Override
     public String toString() {
         return v + " -- " + w + " (weight: " + weight + ")";

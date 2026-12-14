@@ -2,7 +2,6 @@ package DataStructures;
 
 import java.util.Iterator;
 
-
 public class List<T> implements Iterable<T> {
 
     private T[] items = (T[]) new Object[10];
@@ -17,12 +16,10 @@ public class List<T> implements Iterable<T> {
 
     public T get(int index) {
         if (index < 0 || index >= size) {
-          return null;
+            return null;
         }
         return items[index];
     }
-
-
 
     public int size() {
         return size;
@@ -32,8 +29,6 @@ public class List<T> implements Iterable<T> {
         return size == 0;
     }
 
-
-
     private void resize(int newCapacity) {
         T[] copy = (T[]) new Object[newCapacity];
         for (int i = 0; i < size; i++) {
@@ -41,6 +36,7 @@ public class List<T> implements Iterable<T> {
         }
         items = copy;
     }
+
     @Override
     public String toString() {
         String result = "[";
@@ -69,7 +65,8 @@ public class List<T> implements Iterable<T> {
 
             @Override
             public T next() {
-                if (!hasNext())  return null;
+                if (!hasNext())
+                    return null;
                 return items[current++];
             }
         };

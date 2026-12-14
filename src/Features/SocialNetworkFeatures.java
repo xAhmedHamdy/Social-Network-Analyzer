@@ -99,18 +99,18 @@ public class SocialNetworkFeatures {
         }
         Graph friends = data.getFriendsGraph();
         int n = data.userCount();
-        boolean[] excluded=new boolean[n];
-        excluded[id]=true;
+        boolean[] excluded = new boolean[n];
+        excluded[id] = true;
         for (int Friend : friends.adj(id)) {
-            excluded[Friend]=true;
+            excluded[Friend] = true;
         }
         int suggestednum = 0;
         int[] mutual = new int[n];
         for (int Friend : friends.adj(id)) {
             for (int fof : friends.adj(Friend)) {
-                if (!excluded[fof] ) {
+                if (!excluded[fof]) {
                     mutual[fof]++;
-                    if(mutual[fof]==1){
+                    if (mutual[fof] == 1) {
                         suggestednum++;
                     }
                 }
@@ -154,60 +154,62 @@ public class SocialNetworkFeatures {
 
         return communities;
     }
-    private List<Integer> getPath(BFS bfs ,int targetId){
-        if(!bfs.hasPathTo( targetId)){
+
+    private List<Integer> getPath(BFS bfs, int targetId) {
+        if (!bfs.hasPathTo(targetId)) {
             IO.println("there's no path between them");
             return null;
         }
         Stack<Integer> path = bfs.pathTo(targetId);
-        List<Integer> outpath= new List();
-        while(!path.isEmpty()){
+        List<Integer> outpath = new List();
+        while (!path.isEmpty()) {
             outpath.add(path.pop());
         }
         return outpath;
     }
 
-    public List<Integer> shortestPathFriend(String source, String target){
-        Integer ids= data.idOf(source);
-        Integer idD= data.idOf(target);
-        if(ids == null || idD == null){
+    public List<Integer> shortestPathFriend(String source, String target) {
+        Integer ids = data.idOf(source);
+        Integer idD = data.idOf(target);
+        if (ids == null || idD == null) {
             IO.println("no such user exists");
             return null;
         }
-        BFS bfs= new BFS(data.getFriendsGraph() ,ids);
-        return getPath(bfs,idD);
+        BFS bfs = new BFS(data.getFriendsGraph(), ids);
+        return getPath(bfs, idD);
     }
-    public List<Integer> shortestPathFollow(String source, String target){
-        Integer ids= data.idOf(source);
-        Integer idD= data.idOf(target);
-        if(ids == null || idD == null){
-            IO.println("no such user exists");
-            return null;
-        }
-        BFS bfs= new BFS(data.getFollowsDigraph() ,ids);
-        return getPath(bfs,idD);
-    }
-    public List<String>[]userCluster(int numberOfClusters){
 
-        WeightedGraph g= data.getFriendsWeightedGraph();
-        primMst prim=new primMst(g,g.V());
+    public List<Integer> shortestPathFollow(String source, String target) {
+        Integer ids = data.idOf(source);
+        Integer idD = data.idOf(target);
+        if (ids == null || idD == null) {
+            IO.println("no such user exists");
+            return null;
+        }
+        BFS bfs = new BFS(data.getFollowsDigraph(), ids);
+        return getPath(bfs, idD);
+    }
+
+    public List<String>[] userCluster(int numberOfClusters) {
+
+        WeightedGraph g = data.getFriendsWeightedGraph();
+        primMst prim = new primMst(g, g.V());
         CC originalCC = new CC(data.getFriendsGraph());
         int initialComponents = originalCC.count();
         if (numberOfClusters < initialComponents ||
                 numberOfClusters > data.userCount()) {
 
-            throw new IllegalArgumentException("Number of clusters must be between "+ initialComponents + " and " + data.userCount()
-            );
-
+            throw new IllegalArgumentException(
+                    "Number of clusters must be between " + initialComponents + " and " + data.userCount());
 
         }
 
-        int edgesRemovedNum= numberOfClusters - initialComponents;
+        int edgesRemovedNum = numberOfClusters - initialComponents;
         Edge[] edges = prim.edgesArr();
-        MergeSort<Edge> sort =new MergeSort<>();
+        MergeSort<Edge> sort = new MergeSort<>();
         sort.sort(edges);
 
-        Graph clusterGraph=new Graph(data.userCount());
+        Graph clusterGraph = new Graph(data.userCount());
         for (int i = 0; i < edges.length - edgesRemovedNum; i++) {
             Edge e = edges[i];
             int v = e.either();
@@ -216,7 +218,7 @@ public class SocialNetworkFeatures {
         }
         CC cc = new CC(clusterGraph);
         int count = cc.count();
-        List<String>[] Clusters=(List<String>[]) new List[count];
+        List<String>[] Clusters = (List<String>[]) new List[count];
         for (int i = 0; i < count; i++) {
             Clusters[i] = new List<>();
         }
@@ -230,32 +232,30 @@ public class SocialNetworkFeatures {
         return Clusters;
     }
 
-    public FollowPath strongestFollowPath(String source , String target){
-        Integer ids= data.idOf(source);
-        Integer idD= data.idOf(target);
-        if(ids == null || idD == null){
+    public FollowPath strongestFollowPath(String source, String target) {
+        Integer ids = data.idOf(source);
+        Integer idD = data.idOf(target);
+        if (ids == null || idD == null) {
             IO.println("no such user exists");
             return null;
         }
-        EdgeWeightedDigraph g= data.getFollowWeightedDiGraph();
-        Dijkstra dijkstra=new Dijkstra(g,ids);
-        if(!dijkstra.hasPathTo(idD)){
+        EdgeWeightedDigraph g = data.getFollowWeightedDiGraph();
+        Dijkstra dijkstra = new Dijkstra(g, ids);
+        if (!dijkstra.hasPathTo(idD)) {
             IO.println("no path between them");
-            return new FollowPath(false,new List<>(), Double.POSITIVE_INFINITY,0);
+            return new FollowPath(false, new List<>(), Double.POSITIVE_INFINITY, 0);
 
-        }else{
-            List<String> users=new List<>();
+        } else {
+            List<String> users = new List<>();
             users.add(data.nameOf(ids));
-            for(DiEdge e: dijkstra.pathTo(idD)){
-                int w=e.to();
+            for (DiEdge e : dijkstra.pathTo(idD)) {
+                int w = e.to();
                 users.add(data.nameOf(w));
             }
-            int hops=users.size()-1;
-            return new FollowPath(true,users, dijkstra.distTo(idD),hops );
+            int hops = users.size() - 1;
+            return new FollowPath(true, users, dijkstra.distTo(idD), hops);
 
         }
     }
-
-
 
 }

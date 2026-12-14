@@ -1,7 +1,8 @@
 package DataStructures;
+
 import java.util.Iterator;
 
-public class Stack<T>  implements Iterable<T>{
+public class Stack<T> implements Iterable<T> {
     private T[] s;
     private int size;
 
@@ -53,7 +54,6 @@ public class Stack<T>  implements Iterable<T>{
             throw new java.util.NoSuchElementException();
         return s[size - 1];
     }
-
 
     @Override
     public Iterator<T> iterator() {

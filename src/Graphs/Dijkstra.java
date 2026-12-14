@@ -61,13 +61,12 @@ public class Dijkstra {
 
     public Iterable<DiEdge> pathTo(int v) {
 
-        if (!hasPathTo(v)) return null;
+        if (!hasPathTo(v))
+            return null;
 
         Stack<DiEdge> path = new Stack<>();
 
-        for (DiEdge x = edgeTo[v];
-             x != null;
-             x= edgeTo[x.from()]) {
+        for (DiEdge x = edgeTo[v]; x != null; x = edgeTo[x.from()]) {
 
             path.push(x);
         }

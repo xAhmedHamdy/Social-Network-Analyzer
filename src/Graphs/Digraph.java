@@ -38,9 +38,6 @@ public class Digraph {
     }
 
     public int outdegree(int v) {
-        int out_degree = 0;
-        for (int w : this.adj(v))
-            out_degree++;
-        return out_degree;
+        return adj[v].size();
     }
 }
