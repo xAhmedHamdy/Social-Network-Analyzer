@@ -1,5 +1,4 @@
 package Model;
-
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
@@ -18,7 +17,7 @@ public class NetworkDataLoader {
         this.friends = new Graph(n);
         this.follows = new Digraph(n);
         this.friendsWeighted = new WeightedGraph(n);
-        this.followWeighted = new EdgeWeightedDigraph(n);
+        this.followWeighted=new EdgeWeightedDigraph(n);
     }
 
     private static List<String[]> readRows(String file) throws IOException {
@@ -28,16 +27,14 @@ public class NetworkDataLoader {
             boolean Header = true;
             while ((line = br.readLine()) != null) {
                 line = line.trim();
-                if (line.isEmpty())
-                    continue;
-                // to skip the header row
+                if (line.isEmpty()) continue;
+                //to skip the header row
                 if (Header) {
                     Header = false;
                     continue;
                 }
-                String[] p = line.split(",");
-                for (int i = 0; i < p.length; i++)
-                    p[i] = p[i].trim();
+                String[] p = line.split(",");//0,1 ---> [0,1]
+                for (int i = 0; i < p.length; i++) p[i] = p[i].trim();
                 rows.add(p);
             }
         }
@@ -48,7 +45,7 @@ public class NetworkDataLoader {
         List<String[]> userRows = readRows(dir + "/users.csv");
         NetworkDataLoader data = new NetworkDataLoader(userRows.size());
 
-        // adding userRecords
+        //adding userRecords [id , name]
         for (String[] row : userRows) {
             data.users.adduser(row[1]);
         }
@@ -56,7 +53,7 @@ public class NetworkDataLoader {
 
         // forming both unweighted & weighted friendship graphs in one pass
         for (String[] row : readRows(dir + "/friendships.csv")) {
-            int user1 = Integer.parseInt(row[0]);
+            int user1= Integer.parseInt(row[0]);
             int user2 = Integer.parseInt(row[1]);
             int interactions = Integer.parseInt(row[2]);
 
@@ -81,6 +78,7 @@ public class NetworkDataLoader {
         return data;
     }
 
+
     public int userCount() {
         return users.size();
     }
@@ -91,7 +89,7 @@ public class NetworkDataLoader {
 
     public String nameOf(int id) {
         User u = users.getUser(id);
-        if (u == null) {
+        if( u == null ){
             return null;
         }
         return u.getName();
@@ -104,11 +102,9 @@ public class NetworkDataLoader {
     public Digraph getFollowsDigraph() {
         return follows;
     }
-
     public WeightedGraph getFriendsWeightedGraph() {
         return friendsWeighted;
     }
-
     public EdgeWeightedDigraph getFollowWeightedDiGraph() {
         return followWeighted;
     }
