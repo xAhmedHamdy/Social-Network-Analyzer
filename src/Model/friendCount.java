@@ -19,6 +19,10 @@ public class friendCount implements Comparable<friendCount> {
         return Friendcount;
     }
 
+    public int getId() {
+        return id;
+    }
+
     @Override
     public String toString() {
         return getName() + " (" + getCount() + ")";
