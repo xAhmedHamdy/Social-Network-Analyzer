@@ -1,6 +1,6 @@
 package Model;
 
-public class User {
+public class User implements Comparable<User> {
     private String name;
     private int id;
 
@@ -15,5 +15,12 @@ public class User {
 
     public String getName() {
         return name;
+    }
+
+    public int compareTo(User other) {
+        int cmp = this.name.compareToIgnoreCase(other.name);
+        if (cmp != 0)
+            return cmp;
+        return Integer.compare(this.id, other.id);
     }
 }
