@@ -19,6 +19,9 @@
 *.tar.gz
 *.rar
 
+out/
+bin/
+
 !lib/
 !lib/*.jar
 
