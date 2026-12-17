@@ -26,11 +26,6 @@ import UI.Widgets.UserPicker;
 import UI.Widgets.FadePanel;
 import UI.Widgets.*;
 
-/**
- * FRONT-END ONLY (Swing + FlatLaf + raven modal-dialog).
- * No algorithm and no data structure in this file: every value comes from
- * NetworkService.
- */
 public class App extends JFrame {
 
     private static final String[] PAGES = {
