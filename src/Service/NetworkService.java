@@ -1,4 +1,4 @@
-package UI;
+package Service;
 
 import DataStructures.List;
 import Features.SocialNetworkFeatures;
@@ -12,14 +12,18 @@ import Model.friendCount;
 
 /**
  * THE ONE CONNECTION POINT between the UI and the project.
- * The UI (DesktopApp, GraphView, Widgets) only calls the methods of this class and shows what comes back;
+ * The UI (DesktopApp, GraphView, Widgets) only calls the methods of this class
+ * and shows what comes back;
  * it has no algorithms inside it.
  *
- * Every user is identified by his ID, never by his name: two different users can have the same name.
- * The UI shows a user as  label(id) = "name (ID: 12)", the same text format the backend already uses.
- * Where a backend method returns strings like "ali (ID: 12)", the id is read back with parseId(thatString).
+ * Every user is identified by his ID, never by his name: two different users
+ * can have the same name.
+ * The UI shows a user as label(id) = "name (ID: 12)", the same text format the
+ * backend already uses.
+ * Where a backend method returns strings like "ali (ID: 12)", the id is read
+ * back with parseId(thatString).
  */
-public class RealNetworkService {
+public class NetworkService {
 
     /** one row of a ranked list (top, sorted, suggestions). */
     public static class Ranked {
@@ -52,24 +56,32 @@ public class RealNetworkService {
     private final NetworkDataLoader data;
     private final SocialNetworkFeatures features;
 
-    public RealNetworkService(NetworkDataLoader data) {
+    public NetworkService(NetworkDataLoader data) {
         this.data = data;
         this.features = new SocialNetworkFeatures(data);
     }
 
     // ------------------------------------------------------------------ helpers
 
-    /** how a user is shown everywhere: "name (ID: 12)" (same format as the backend strings). */
+    /**
+     * how a user is shown everywhere: "name (ID: 12)" (same format as the backend
+     * strings).
+     */
     public String label(int id) {
         return nameOf(id) + " (ID: " + id + ")";
     }
 
-    /** reads the id out of a backend string like "ali (ID: 12)". -1 if there is no "(ID: n)" in it. */
+    /**
+     * reads the id out of a backend string like "ali (ID: 12)". -1 if there is no
+     * "(ID: n)" in it.
+     */
     public static int parseId(String label) {
-        if (label == null) return -1;
+        if (label == null)
+            return -1;
         int a = label.lastIndexOf("(ID:");
         int b = label.lastIndexOf(')');
-        if (a < 0 || b < a) return -1;
+        if (a < 0 || b < a)
+            return -1;
         try {
             return Integer.parseInt(label.substring(a + 4, b).trim());
         } catch (NumberFormatException e) {
@@ -78,7 +90,8 @@ public class RealNetworkService {
     }
 
     private int[] idsFromLabels(List<String> labels) {
-        if (labels == null) return null;
+        if (labels == null)
+            return null;
         int[] result = new int[labels.size()];
         int i = 0;
         for (String s : labels) {
@@ -96,7 +109,8 @@ public class RealNetworkService {
     }
 
     private int[] toIntArray(List<Integer> list) {
-        if (list == null) return null;
+        if (list == null)
+            return null;
         int[] result = new int[list.size()];
         int i = 0;
         for (int v : list) {
@@ -115,7 +129,8 @@ public class RealNetworkService {
     }
 
     private Ranked[] toRanked(friendCount[] array) {
-        if (array == null) return null;
+        if (array == null)
+            return null;
         Ranked[] result = new Ranked[array.length];
         for (int i = 0; i < array.length; i++) {
             result[i] = new Ranked(array[i].getId(), array[i].getName(), array[i].getCount());
@@ -125,19 +140,30 @@ public class RealNetworkService {
 
     // ------------------------------------------------------------------ users
 
-    public int userCount() { return data.userCount(); }
+    public int userCount() {
+        return data.userCount();
+    }
 
-    public String nameOf(int id) { return data.nameOf(id); }
+    public String nameOf(int id) {
+        return data.nameOf(id);
+    }
 
     // ------------------------------------------------------------------ counts
 
-    public int friendCount(int id) { return features.friendCount(id); }
+    public int friendCount(int id) {
+        return features.friendCount(id);
+    }
 
-    public int followerCount(int id) { return features.followerCount(id); }
+    public int followerCount(int id) {
+        return features.followerCount(id);
+    }
 
-    public int followingCount(int id) { return features.followingCount(id); }
+    public int followingCount(int id) {
+        return features.followingCount(id);
+    }
 
-    // ------------------------------------------------------------------ edges (only for drawing the graph)
+    // ------------------------------------------------------------------ edges
+    // (only for drawing the graph)
 
     /** each row = {userA, userB, interactions}, every friendship ONCE. */
     public int[][] friendEdges() {
@@ -155,7 +181,7 @@ public class RealNetworkService {
         for (int v = 0; v < g.V(); v++) {
             for (Edge e : g.adj(v)) {
                 if (e.other(v) > v) {
-                    result[i++] = new int[]{v, e.other(v), (int) Math.round(1.0 / e.weight())};
+                    result[i++] = new int[] { v, e.other(v), (int) Math.round(1.0 / e.weight()) };
                 }
             }
         }
@@ -169,13 +195,14 @@ public class RealNetworkService {
         int i = 0;
         for (int v = 0; v < g.V(); v++) {
             for (int w : g.adj(v)) {
-                result[i++] = new int[]{v, w};
+                result[i++] = new int[] { v, w };
             }
         }
         return result;
     }
 
-    // ------------------------------------------------------------------ features (ids in, ids out)
+    // ------------------------------------------------------------------ features
+    // (ids in, ids out)
 
     /** ids of the friends. null if the id is unknown. */
     public int[] friendsOf(int id) {
@@ -228,7 +255,10 @@ public class RealNetworkService {
         return idsFromLabels(features.reachableUsers(id));
     }
 
-    /** split into k clusters (MST). May throw IllegalArgumentException if k is out of range. */
+    /**
+     * split into k clusters (MST). May throw IllegalArgumentException if k is out
+     * of range.
+     */
     public int[][] userClusters(int k) {
         return groupsFromLabels(features.userCluster(k));
     }
@@ -236,7 +266,8 @@ public class RealNetworkService {
     /** ids of the users whose name starts with the prefix (empty array if none). */
     public int[] autocomplete(String prefix) {
         List<User> found = data.autocomplete(prefix);
-        if (found == null) return new int[0];
+        if (found == null)
+            return new int[0];
         int[] result = new int[found.size()];
         int i = 0;
         for (User u : found) {

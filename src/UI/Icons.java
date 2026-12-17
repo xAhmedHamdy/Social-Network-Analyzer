@@ -5,16 +5,17 @@ import java.awt.*;
 import java.awt.geom.*;
 
 /** Small line icons drawn with Java2D (no image files needed). */
-final class Icons {
-    private Icons() { }
+public final class Icons {
+    private Icons() {
+    }
 
     /** draws icon `name` inside the square (x, y, s, s) */
-    static void paint(Graphics2D g0, String name, double x, double y, double s, Color c) {
+    public static void paint(Graphics2D g0, String name, double x, double y, double s, Color c) {
         Graphics2D g = (Graphics2D) g0.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
         g.translate(x, y);
-        g.scale(s / 24.0, s / 24.0);            // draw on a 24 x 24 grid
+        g.scale(s / 24.0, s / 24.0); // draw on a 24 x 24 grid
         g.setColor(c);
         g.setStroke(new BasicStroke(1.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         switch (name) {
@@ -65,12 +66,22 @@ final class Icons {
             case "degrees":
                 g.draw(new Ellipse2D.Double(3, 15, 5, 5));
                 g.draw(new Ellipse2D.Double(16, 4, 5, 5));
-                g.draw(new Path2D.Double() {{ moveTo(8, 17); curveTo(14, 17, 10, 8, 16, 7); }});
+                g.draw(new Path2D.Double() {
+                    {
+                        moveTo(8, 17);
+                        curveTo(14, 17, 10, 8, 16, 7);
+                    }
+                });
                 break;
             case "strongest":
                 Path2D bolt = new Path2D.Double();
-                bolt.moveTo(13, 2); bolt.lineTo(5, 13); bolt.lineTo(11, 13); bolt.lineTo(10, 22);
-                bolt.lineTo(19, 10); bolt.lineTo(13, 10); bolt.closePath();
+                bolt.moveTo(13, 2);
+                bolt.lineTo(5, 13);
+                bolt.lineTo(11, 13);
+                bolt.lineTo(10, 22);
+                bolt.lineTo(19, 10);
+                bolt.lineTo(13, 10);
+                bolt.closePath();
                 g.draw(bolt);
                 break;
             case "reach":
@@ -88,7 +99,8 @@ final class Icons {
                 g.draw(new Ellipse2D.Double(7, 7, 10, 10));
                 for (int i = 0; i < 8; i++) {
                     double a = i * Math.PI / 4;
-                    g.draw(new Line2D.Double(12 + 7.5 * Math.cos(a), 12 + 7.5 * Math.sin(a), 12 + 10 * Math.cos(a), 12 + 10 * Math.sin(a)));
+                    g.draw(new Line2D.Double(12 + 7.5 * Math.cos(a), 12 + 7.5 * Math.sin(a), 12 + 10 * Math.cos(a),
+                            12 + 10 * Math.sin(a)));
                 }
                 break;
             case "moon":
@@ -101,24 +113,63 @@ final class Icons {
                 g.draw(new Line2D.Double(14, 4, 14, 20));
                 break;
             case "fit":
-                g.draw(new Path2D.Double() {{ moveTo(4, 9); lineTo(4, 4); lineTo(9, 4); }});
-                g.draw(new Path2D.Double() {{ moveTo(15, 4); lineTo(20, 4); lineTo(20, 9); }});
-                g.draw(new Path2D.Double() {{ moveTo(20, 15); lineTo(20, 20); lineTo(15, 20); }});
-                g.draw(new Path2D.Double() {{ moveTo(9, 20); lineTo(4, 20); lineTo(4, 15); }});
+                g.draw(new Path2D.Double() {
+                    {
+                        moveTo(4, 9);
+                        lineTo(4, 4);
+                        lineTo(9, 4);
+                    }
+                });
+                g.draw(new Path2D.Double() {
+                    {
+                        moveTo(15, 4);
+                        lineTo(20, 4);
+                        lineTo(20, 9);
+                    }
+                });
+                g.draw(new Path2D.Double() {
+                    {
+                        moveTo(20, 15);
+                        lineTo(20, 20);
+                        lineTo(15, 20);
+                    }
+                });
+                g.draw(new Path2D.Double() {
+                    {
+                        moveTo(9, 20);
+                        lineTo(4, 20);
+                        lineTo(4, 15);
+                    }
+                });
                 break;
             case "shake":
-                g.draw(new Path2D.Double() {{ moveTo(3, 8); lineTo(8, 13); lineTo(13, 6); lineTo(18, 14); lineTo(21, 10); }});
+                g.draw(new Path2D.Double() {
+                    {
+                        moveTo(3, 8);
+                        lineTo(8, 13);
+                        lineTo(13, 6);
+                        lineTo(18, 14);
+                        lineTo(21, 10);
+                    }
+                });
                 break;
             case "follow":
                 g.draw(new Line2D.Double(4, 18, 18, 6));
-                g.draw(new Path2D.Double() {{ moveTo(11, 5.5); lineTo(18.5, 5.5); lineTo(18.5, 13); }});
+                g.draw(new Path2D.Double() {
+                    {
+                        moveTo(11, 5.5);
+                        lineTo(18.5, 5.5);
+                        lineTo(18.5, 13);
+                    }
+                });
                 break;
             case "zoomin":
             case "zoomout":
                 g.draw(new Ellipse2D.Double(4, 4, 12, 12));
                 g.draw(new Line2D.Double(14, 14, 20, 20));
                 g.draw(new Line2D.Double(7.5, 10, 12.5, 10));
-                if (name.equals("zoomin")) g.draw(new Line2D.Double(10, 7.5, 10, 12.5));
+                if (name.equals("zoomin"))
+                    g.draw(new Line2D.Double(10, 7.5, 10, 12.5));
                 break;
             case "weights":
                 g.draw(new Line2D.Double(3, 20, 21, 20));
@@ -137,30 +188,44 @@ final class Icons {
     }
 
     /** Swing Icon that takes the color of the component it is painted on. */
-    static Icon icon(String name, int size) {
+    public static Icon icon(String name, int size) {
         return new Icon() {
-            @Override public void paintIcon(Component c, Graphics g, int x, int y) {
+            @Override
+            public void paintIcon(Component c, Graphics g, int x, int y) {
                 paint((Graphics2D) g, name, x, y, size, c != null ? c.getForeground() : Color.GRAY);
             }
-            @Override public int getIconWidth() { return size; }
-            @Override public int getIconHeight() { return size; }
+
+            @Override
+            public int getIconWidth() {
+                return size;
+            }
+
+            @Override
+            public int getIconHeight() {
+                return size;
+            }
         };
     }
 
     /** rounded colored square with an icon inside (page header badge) */
-    static class Badge extends JComponent {
+    public static class Badge extends JComponent {
         private String name;
         private Color color;
 
-        Badge(String name, Color color) {
+        public Badge(String name, Color color) {
             this.name = name;
             this.color = color;
             setPreferredSize(new Dimension(44, 44));
         }
 
-        void set(String name, Color color) { this.name = name; this.color = color; repaint(); }
+        public void set(String name, Color color) {
+            this.name = name;
+            this.color = color;
+            repaint();
+        }
 
-        @Override protected void paintComponent(Graphics g0) {
+        @Override
+        protected void paintComponent(Graphics g0) {
             Graphics2D g = Widgets.quality(g0);
             g.setColor(Theme.alpha(color, 38));
             g.fillRoundRect(0, 0, getWidth(), getHeight(), 16, 16);
