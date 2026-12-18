@@ -1,6 +1,7 @@
 package Sorting;
 
 public class MergeSort<T extends Comparable<T>> {
+    private static final int CUTOFF = 10;
 
     public void sort(Comparable[] a) {
         T[] aux = (T[]) new Comparable[a.length];
@@ -16,7 +17,6 @@ public class MergeSort<T extends Comparable<T>> {
                 return;
             }
             merge(a, aux, l, mid, r);
-
         }
     }
 

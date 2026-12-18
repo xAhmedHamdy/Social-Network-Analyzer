@@ -16,15 +16,15 @@ public class SocialNetworkFeaturesTest {
             NetworkDataLoader data = NetworkDataLoader.load("Data");
             SocialNetworkFeatures features = new SocialNetworkFeatures(data);
 
-            printFriends(features, data, "sara");
+            printFriends(features, data, 3);
             printTopK(features, 3);
             printSortedByFriendCount(features);
             printSortedByName(features);
-            printFriendSuggestions(features, "mona", 3);
-            printShortestPath(features,"sara","mona");
+            printFriendSuggestions(features, 2, 3);
+            printShortestPath(features, 0, 2);
             printMstClusters(features);
-            printFollowPath( features);
-            printReachable(features, "lina");
+            printFollowPath(features);
+            printReachable(features, 3);
             System.out.println("\nALL  TESTS PASSED");
 
         } catch (Exception e) {
@@ -35,10 +35,9 @@ public class SocialNetworkFeaturesTest {
         }
     }
 
-    private static void printFriends(SocialNetworkFeatures features, NetworkDataLoader data, String name) {
-        Integer id = data.idOf(name);
-        System.out.println("=== Friends (" + name + ") ===");
-        if (id == null) {
+    private static void printFriends(SocialNetworkFeatures features, NetworkDataLoader data, int id) {
+        System.out.println("=== Friends (" + data.nameOf(id) + ") ===");
+        if (id < 0 || id >= data.userCount()) {
             System.out.println("User not found.");
             return;
         }
@@ -47,7 +46,7 @@ public class SocialNetworkFeaturesTest {
         System.out.println("No. of Followers: " + features.followerCount(id));
         System.out.println("No. of Following : " + features.followingCount(id));
 
-        List<String> friends = features.friendsOf(name);
+        List<String> friends = features.friendsOf(id);
         System.out.print("Friends list: "+ friends.toString());
 
     }
@@ -73,13 +72,13 @@ public class SocialNetworkFeaturesTest {
     }
 
     private static void printFriendSuggestions(
-            SocialNetworkFeatures features, String name, int k) {
+            SocialNetworkFeatures features, int id, int k) {
 
         System.out.println();
-        System.out.println("==== Friend Suggestions for " + name
-                + " (k=" + k + ") ====");
+        System.out.println("==== Friend Suggestions for " + id + " (k=" + k + ") ====");
+               
 
-        friendCount[] suggestions = features.suggestFriends(name, k);
+        friendCount[] suggestions = features.suggestFriends(1, k);
 
         if (suggestions == null) {
             System.out.println("User not found.");
@@ -92,7 +91,7 @@ public class SocialNetworkFeaturesTest {
 
     }
 
-    private static void printShortestPath(SocialNetworkFeatures features, String x,String y) {
+    private static void printShortestPath(SocialNetworkFeatures features, int x, int y) {
         System.out.println(" ");
         System.out.println("==== ShortestPaths ====");
         if(features.shortestPathFriend(x,y) !=null) {
@@ -118,7 +117,7 @@ public class SocialNetworkFeaturesTest {
     private static void printFollowPath(SocialNetworkFeatures features){
         System.out.println(" ");
         System.out.println("==== Follow  Path====");
-        FollowPath path= features.strongestFollowPath("lina","omar");
+        FollowPath path= features.strongestFollowPath(3, 5);
         if (!path.isFound()) {
             System.out.println("No path exists!");
             return;
@@ -138,7 +137,7 @@ public class SocialNetworkFeaturesTest {
         }
         System.out.println("users path: " +users);
     }
-    private static void printReachable(SocialNetworkFeatures features, String x) {
+    private static void printReachable(SocialNetworkFeatures features, int x) {
         System.out.println(" ");
         System.out.println("==== follow : reachable users ====");
         if(features.reachableUsers(x) !=null) {

@@ -40,13 +40,6 @@ public class SocialNetworkFeatures {
         return userFriends;
     }
 
-    public List<String> friendsOf(String name) {
-        Integer id = data.idOf(name);
-        if (id == null) {
-            return null;
-        }
-        return friendsOf(id);
-    }
 
     private friendCount[] userData() {
         int n = data.userCount();
@@ -135,14 +128,7 @@ public class SocialNetworkFeatures {
         }
         return TopK.topK(suggested, top, k);
     }
-
-    public friendCount[] suggestFriends(String name, int k) {
-        Integer id = data.idOf(name);
-        if (id == null) {
-            return null;
-        }
-        return suggestFriends(id, k);
-    }
+ 
 
     public List<String>[] findCommunities() {
         Graph friends = data.getFriendsGraph();
@@ -184,15 +170,6 @@ public class SocialNetworkFeatures {
         return getPath(bfs, targetId);
     }
 
-    public List<Integer> shortestPathFriend(String source, String target) {
-        Integer ids = data.idOf(source);
-        Integer idD = data.idOf(target);
-        if (ids == null || idD == null) {
-            return null;
-        }
-        return shortestPathFriend(ids, idD);
-    }
-
     public List<Integer> shortestPathFollow(int sourceId, int targetId) {
         int n = data.userCount();
         if (sourceId < 0 || sourceId >= n || targetId < 0 || targetId >= n) {
@@ -202,34 +179,19 @@ public class SocialNetworkFeatures {
         return getPath(bfs, targetId);
     }
 
-    public List<Integer> shortestPathFollow(String source, String target) {
-        Integer ids = data.idOf(source);
-        Integer idD = data.idOf(target);
-        if (ids == null || idD == null) {
-            return null;
-        }
-        return shortestPathFollow(ids, idD);
-    }
 
     public int FriendDegreesOfSeparation(int idA, int idB) {
         List<Integer> path = shortestPathFriend(idA, idB);
         return path == null ? -1 : path.size() - 1;
     }
 
-    public int FriendDegreesOfSeparation(String a, String b) {
-        List<Integer> path = shortestPathFriend(a, b);
-        return path == null ? -1 : path.size() - 1;
-    }
 
     public int followDegreesOfSeparation(int fromId, int toId) {
         List<Integer> path = shortestPathFollow(fromId, toId);
         return path == null ? -1 : path.size() - 1;
     }
 
-    public int followDegreesOfSeparation(String from, String to) {
-        List<Integer> path = shortestPathFollow(from, to);
-        return path == null ? -1 : path.size() - 1;
-    }
+  
 
     public List<String>[] userCluster(int numberOfClusters) {
         WeightedGraph g = data.getFriendsWeightedGraph();
@@ -293,14 +255,6 @@ public class SocialNetworkFeatures {
         }
     }
 
-    public FollowPath strongestFollowPath(String source, String target) {
-        Integer ids = data.idOf(source);
-        Integer idD = data.idOf(target);
-        if (ids == null || idD == null) {
-            return new FollowPath(false, new List<>(), Double.POSITIVE_INFINITY, 0);
-        }
-        return strongestFollowPath(ids, idD);
-    }
 
     public List<String> reachableUsers(int id) {
         int n = data.userCount();
@@ -318,11 +272,5 @@ public class SocialNetworkFeatures {
         return reachable;
     }
 
-    public List<String> reachableUsers(String source) {
-        Integer id = data.idOf(source);
-        if (id == null) {
-            return null;
-        }
-        return reachableUsers(id);
-    }
+
 }
