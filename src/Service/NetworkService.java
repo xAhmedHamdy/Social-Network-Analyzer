@@ -10,22 +10,8 @@ import Model.NetworkDataLoader;
 import Model.User;
 import Model.friendCount;
 
-/**
- * THE ONE CONNECTION POINT between the UI and the project.
- * The UI (DesktopApp, GraphView, Widgets) only calls the methods of this class
- * and shows what comes back;
- * it has no algorithms inside it.
- *
- * Every user is identified by his ID, never by his name: two different users
- * can have the same name.
- * The UI shows a user as label(id) = "name (ID: 12)", the same text format the
- * backend already uses.
- * Where a backend method returns strings like "ali (ID: 12)", the id is read
- * back with parseId(thatString).
- */
 public class NetworkService {
 
-    /** one row of a ranked list (top, sorted, suggestions). */
     public static class Ranked {
         public final int id;
         public final String name;
@@ -38,7 +24,6 @@ public class NetworkService {
         }
     }
 
-    /** result of the strongest (Dijkstra) follow path. */
     public static class StrongPath {
         public final boolean found;
         public final int[] users;
@@ -61,20 +46,10 @@ public class NetworkService {
         this.features = new SocialNetworkFeatures(data);
     }
 
-    // ------------------------------------------------------------------ helpers
-
-    /**
-     * how a user is shown everywhere: "name (ID: 12)" (same format as the backend
-     * strings).
-     */
     public String label(int id) {
         return nameOf(id) + " (ID: " + id + ")";
     }
 
-    /**
-     * reads the id out of a backend string like "ali (ID: 12)". -1 if there is no
-     * "(ID: n)" in it.
-     */
     public static int parseId(String label) {
         if (label == null)
             return -1;
@@ -138,8 +113,6 @@ public class NetworkService {
         return result;
     }
 
-    // ------------------------------------------------------------------ users
-
     public int userCount() {
         return data.userCount();
     }
@@ -147,8 +120,6 @@ public class NetworkService {
     public String nameOf(int id) {
         return data.nameOf(id);
     }
-
-    // ------------------------------------------------------------------ counts
 
     public int friendCount(int id) {
         return features.friendCount(id);
@@ -162,10 +133,6 @@ public class NetworkService {
         return features.followingCount(id);
     }
 
-    // ------------------------------------------------------------------ edges
-    // (only for drawing the graph)
-
-    /** each row = {userA, userB, interactions}, every friendship ONCE. */
     public int[][] friendEdges() {
         WeightedGraph g = data.getFriendsWeightedGraph();
         int count = 0;
@@ -188,7 +155,6 @@ public class NetworkService {
         return result;
     }
 
-    /** each row = {follower, following}. */
     public int[][] followEdges() {
         Digraph g = data.getFollowsDigraph();
         int[][] result = new int[g.E()][];
@@ -201,10 +167,6 @@ public class NetworkService {
         return result;
     }
 
-    // ------------------------------------------------------------------ features
-    // (ids in, ids out)
-
-    /** ids of the friends. null if the id is unknown. */
     public int[] friendsOf(int id) {
         return idsFromLabels(features.friendsOf(id));
     }
@@ -221,27 +183,22 @@ public class NetworkService {
         return toRanked(features.sortedByFriendCount());
     }
 
-    /** count = mutual friends. null if the id is unknown. */
     public Ranked[] suggestFriends(int id, int k) {
         return toRanked(features.suggestFriends(id, k));
     }
 
-    /** one int[] (member ids) per community. */
     public int[][] communities() {
         return groupsFromLabels(features.findCommunities());
     }
 
-    /** ids from -> ... -> to along friendships. null if not connected. */
     public int[] friendPath(int from, int to) {
         return toIntArray(features.shortestPathFriend(from, to));
     }
 
-    /** ids from -> ... -> to along follows. null if not reachable. */
     public int[] followPath(int from, int to) {
         return toIntArray(features.shortestPathFollow(from, to));
     }
 
-    /** strongest follow chain (Dijkstra). */
     public StrongPath strongestFollowPath(int from, int to) {
         FollowPath p = features.strongestFollowPath(from, to);
         if (p == null || !p.isFound()) {
@@ -250,20 +207,14 @@ public class NetworkService {
         return new StrongPath(true, idsFromLabels(p.getUsers()), p.getTotalCost(), p.getHops());
     }
 
-    /** everyone that user can reach through follows. null if unknown id. */
     public int[] reachableUsers(int id) {
         return idsFromLabels(features.reachableUsers(id));
     }
 
-    /**
-     * split into k clusters (MST). May throw IllegalArgumentException if k is out
-     * of range.
-     */
     public int[][] userClusters(int k) {
         return groupsFromLabels(features.userCluster(k));
     }
 
-    /** ids of the users whose name starts with the prefix (empty array if none). */
     public int[] autocomplete(String prefix) {
         List<User> found = data.autocomplete(prefix);
         if (found == null)
