@@ -390,6 +390,31 @@ public final class GraphView extends JComponent {
             anim.start();
     }
 
+    private int maxFriendsCache = -1;
+
+    private int maxFriends() {
+        if (maxFriendsCache < 0) {
+            int m = 1;
+            for (int f : friends)
+                m = Math.max(m, f);
+            maxFriendsCache = m;
+        }
+        return maxFriendsCache;
+    }
+
+    private int maxStrengthCache = -1;
+
+    private int maxStrength() {
+        if (maxStrengthCache < 0) {
+            int m = 1;
+            for (int[] e : friendEdges)
+                if (e.length > 2)
+                    m = Math.max(m, e[2]);
+            maxStrengthCache = m;
+        }
+        return maxStrengthCache;
+    }
+
     private void animate() {
         boolean busy = false;
         if (intro < 1) {
@@ -399,7 +424,9 @@ public final class GraphView extends JComponent {
         for (int i = 0; i < n; i++) {
             double target = i == hover ? 1 : 0;
             double d = target - hoverAnim[i];
-            if (Math.abs(d) > 0.01) {
+            if (n > 300)
+                hoverAnim[i] = target; // big graphs: no easing, one cheap repaint
+            else if (Math.abs(d) > 0.01) {
                 hoverAnim[i] += d * 0.28;
                 busy = true;
             } else
@@ -418,8 +445,7 @@ public final class GraphView extends JComponent {
             busy = true;
         }
         if (n <= 300 && !lod) {
-            flow = (flow + 0.006) % 1000;
-            busy = true;
+            flow = (flow + 0.006) % 1000; // dots only move while something else animates
         }
         if (dim)
             phase += 0.018;
@@ -514,7 +540,8 @@ public final class GraphView extends JComponent {
     private int nodeAt(int mx, int my) {
         double wx = (mx - getWidth() / 2.0 - tx) / scale, wy = (my - getHeight() / 2.0 - ty) / scale;
         for (int i = n - 1; i >= 0; i--) {
-            if (Math.hypot(x[i] - wx, y[i] - wy) <= Math.max(radius(i) + 3, lod ? 6 / scale : 0))
+            double ddx = x[i] - wx, ddy = y[i] - wy, rad = Math.max(radius(i) + 3, lod ? 6 / scale : 0);
+            if (Math.abs(ddx) <= rad && Math.abs(ddy) <= rad && ddx * ddx + ddy * ddy <= rad * rad)
                 return i;
         }
         return -1;
@@ -540,17 +567,146 @@ public final class GraphView extends JComponent {
 
         updateView();
         AffineTransform screen = g.getTransform();
-        g.translate(w / 2.0 + tx, h / 2.0 + ty);
-        g.scale(scale, scale);
-        drawEdges(g);
-        drawNodes(g);
-        g.setTransform(screen);
+        if (n > 300 && pathProgress >= 1 && w > 0 && h > 0) {
+            paintLayered(g, w, h, screen);
+        } else {
+            g.translate(w / 2.0 + tx, h / 2.0 + ty);
+            g.scale(scale, scale);
+            drawEdges(g);
+            drawNodes(g);
+            g.setTransform(screen);
+        }
 
         drawOverlay(g, w, h);
         g.dispose();
     }
 
+    // ---- big networks: the whole scene is drawn into an image; hover / zoom reuse
+    // it
+    private java.awt.image.BufferedImage layer;
+    private double lScale, lTx, lTy;
+    private long lSig;
+    private boolean layerWant, renderingLayer, overlayMode;
+    private final Timer layerTimer = new Timer(90, e -> {
+        layerWant = true;
+        repaint();
+    });
+    {
+        layerTimer.setRepeats(false);
+    }
+
+    private long sceneSig(int w, int h) {
+        long hs = w * 31L + h;
+        hs = hs * 31 + Double.doubleToLongBits(intro);
+        for (int i = 0; i < n; i++) {
+            hs = hs * 31 + Double.doubleToLongBits(x[i]);
+            hs = hs * 31 + Double.doubleToLongBits(y[i]);
+            if (hi[i])
+                hs = hs * 31 + i + 7;
+        }
+        hs = hs * 31 + selected;
+        hs = hs * 31 + System.identityHashCode(cur());
+        hs = hs * 31 + (dim ? 1 : 0) + (chain ? 2 : 0) + (Theme.dark ? 4 : 0) + (showLabels ? 8 : 0)
+                + (showFollows ? 16 : 0) + (showWeights ? 32 : 0) + (singleCommunity ? 64 : 0);
+        return hs;
+    }
+
+    private void paintLayered(Graphics2D g, int w, int h, AffineTransform screen) {
+        long sig = sceneSig(w, h);
+        boolean camSame = layer != null && scale == lScale && tx == lTx && ty == lTy;
+        boolean needRender = layer == null || layer.getWidth() != w || layer.getHeight() != h || sig != lSig
+                || (!camSame && layerWant);
+        if (needRender) {
+            if (layer == null || layer.getWidth() != w || layer.getHeight() != h)
+                layer = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+            Graphics2D lg = layer.createGraphics();
+            lg.setComposite(AlphaComposite.Clear);
+            lg.fillRect(0, 0, w, h);
+            lg.setComposite(AlphaComposite.SrcOver);
+            lg.setRenderingHints(g.getRenderingHints());
+            lg.translate(w / 2.0 + tx, h / 2.0 + ty);
+            lg.scale(scale, scale);
+            renderingLayer = true;
+            try {
+                drawEdges(lg);
+                drawNodes(lg);
+            } finally {
+                renderingLayer = false;
+            }
+            lg.dispose();
+            lSig = sig;
+            lScale = scale;
+            lTx = tx;
+            lTy = ty;
+            layerWant = false;
+            g.drawImage(layer, 0, 0, null);
+        } else if (camSame) {
+            g.drawImage(layer, 0, 0, null);
+        } else { // camera moving: stretch the old picture, sharpen when it stops
+            double f = scale / lScale;
+            g.translate(w / 2.0 + tx, h / 2.0 + ty);
+            g.scale(f, f);
+            g.translate(-(w / 2.0 + lTx), -(h / 2.0 + lTy));
+            g.drawImage(layer, 0, 0, null);
+            g.setTransform(screen);
+            layerTimer.restart();
+        }
+        if (hover >= 0 && (camSame || needRender)) { // hovered user + its friendships on top
+            g.translate(w / 2.0 + tx, h / 2.0 + ty);
+            g.scale(scale, scale);
+            drawHoverEdges(g);
+            overlayMode = true;
+            try {
+                drawNodes(g);
+            } finally {
+                overlayMode = false;
+            }
+            g.setTransform(screen);
+        }
+    }
+
+    private void drawHoverEdges(Graphics2D g) {
+        if (lod)
+            return;
+        int maxS = maxStrength();
+        for (int[] e : friendEdges) {
+            if (e[0] != hover && e[1] != hover)
+                continue;
+            int a = e[0], b = e[1], st = e.length > 2 ? e[2] : 1;
+            if (!segVisible(a, b))
+                continue;
+            double dx = x[b] - x[a], dy = y[b] - y[a], d = Math.sqrt(dx * dx + dy * dy) + 0.001;
+            double qx = (x[a] + x[b]) / 2 - dy / d * d * 0.12, qy = (y[a] + y[b]) / 2 + dx / d * d * 0.12;
+            g.setStroke(
+                    new BasicStroke((float) (1.4 + 2.2 * st / maxS), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.setColor(Theme.alpha(Theme.accent(), 230));
+            g.draw(new QuadCurve2D.Double(x[a], y[a], qx, qy, x[b], y[b]));
+        }
+    }
+
+    private java.awt.image.BufferedImage bgImg;
+    private String bgKey = "";
+
+    /**
+     * the radar background only changes with size / camera / theme, so it is drawn
+     * into an image once
+     */
     private void paintBackground(Graphics2D g, int w, int h) {
+        String key = w + "x" + h + "|" + tx + "|" + ty + "|" + scale + "|" + Theme.dark;
+        if (bgImg == null || bgImg.getWidth() != w || bgImg.getHeight() != h || !key.equals(bgKey)) {
+            if (bgImg == null || bgImg.getWidth() != w || bgImg.getHeight() != h)
+                bgImg = new java.awt.image.BufferedImage(Math.max(1, w), Math.max(1, h),
+                        java.awt.image.BufferedImage.TYPE_INT_RGB);
+            Graphics2D bg = bgImg.createGraphics();
+            bg.setRenderingHints(g.getRenderingHints());
+            drawBackground(bg, w, h);
+            bg.dispose();
+            bgKey = key;
+        }
+        g.drawImage(bgImg, 0, 0, null);
+    }
+
+    private void drawBackground(Graphics2D g, int w, int h) {
         g.setColor(Theme.dark ? new Color(0x0d1119) : new Color(0xf6f7fb));
         g.fillRect(0, 0, w, h);
         // radar rings around the middle of the network
@@ -577,6 +733,42 @@ public final class GraphView extends JComponent {
         if (group == null && singleCommunity)
             return; // one big group = no bubbles needed
         int[] gr = cur();
+        long sig = blobSignature(gr);
+        if (sig != blobSig || blobAreas == null) {
+            blobSig = sig;
+            buildBlobs(gr);
+        }
+        g.setStroke(BLOB_STROKE);
+        for (int k = 0; k < blobAreas.size(); k++) {
+            Color c = blobColors.get(k);
+            g.setColor(Theme.alpha(c, dim ? 10 : (Theme.dark ? 30 : 34)));
+            g.fill(blobAreas.get(k));
+            g.setColor(Theme.alpha(c, dim ? 30 : 110));
+            g.draw(blobAreas.get(k));
+        }
+    }
+
+    private static final BasicStroke BLOB_STROKE = new BasicStroke(1.4f, BasicStroke.CAP_ROUND,
+            BasicStroke.JOIN_ROUND, 1f, new float[] { 6f, 6f }, 0f);
+    private java.util.ArrayList<java.awt.geom.Area> blobAreas;
+    private java.util.ArrayList<Color> blobColors;
+    private long blobSig = Long.MIN_VALUE;
+
+    /** changes only when a user moved, the intro grew, or the grouping changed */
+    private long blobSignature(int[] gr) {
+        long h = System.identityHashCode(gr);
+        h = h * 31 + Double.doubleToLongBits(intro);
+        for (int i = 0; i < n; i++) {
+            h = h * 31 + Double.doubleToLongBits(x[i]);
+            h = h * 31 + Double.doubleToLongBits(y[i]);
+            h = h * 31 + gr[i];
+        }
+        return h;
+    }
+
+    private void buildBlobs(int[] gr) {
+        blobAreas = new java.util.ArrayList<>();
+        blobColors = new java.util.ArrayList<>();
         int groups = 0;
         for (int v : gr)
             groups = Math.max(groups, v + 1);
@@ -591,22 +783,14 @@ public final class GraphView extends JComponent {
                 }
             if (count < 2)
                 continue;
-            Color c = Theme.GROUPS[k % Theme.GROUPS.length];
-            g.setColor(Theme.alpha(c, dim ? 10 : (Theme.dark ? 30 : 34)));
-            g.fill(area);
-            g.setStroke(new BasicStroke(1.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1f, new float[] { 6f, 6f },
-                    0f));
-            g.setColor(Theme.alpha(c, dim ? 30 : 110));
-            g.draw(area);
+            blobAreas.add(area);
+            blobColors.add(Theme.GROUPS[k % Theme.GROUPS.length]);
         }
     }
 
     private void drawEdges(Graphics2D g) {
         drawBlobs(g);
-        int maxS = 1;
-        for (int[] e : friendEdges)
-            if (e.length > 2)
-                maxS = Math.max(maxS, e[2]);
+        int maxS = maxStrength();
         if (lod) { // zoomed out on a big network: thin straight lines only
             g.setStroke(new BasicStroke((float) (1.2 / scale)));
             g.setColor(Theme.alpha(Theme.muted(), dim ? 30 : 90));
@@ -620,7 +804,7 @@ public final class GraphView extends JComponent {
             int a = e[0], b = e[1], st = e.length > 2 ? e[2] : 1;
             if (!segVisible(a, b))
                 continue;
-            boolean lit = hover >= 0 && (a == hover || b == hover);
+            boolean lit = !renderingLayer && hover >= 0 && (a == hover || b == hover);
             boolean on = !dim || (hi[a] && hi[b]);
             double dx = x[b] - x[a], dy = y[b] - y[a], d = Math.sqrt(dx * dx + dy * dy) + 0.001;
             double qx = (x[a] + x[b]) / 2 - dy / d * d * 0.12, qy = (y[a] + y[b]) / 2 + dx / d * d * 0.12;
@@ -715,7 +899,9 @@ public final class GraphView extends JComponent {
         Composite old = g.getComposite();
         boolean labelsOk = showLabels && (n <= 40 || scale >= (n > 200 ? 1.8 : 0.9)) && scale >= 0.45;
         for (int i = 0; i < n; i++) {
-            double k = introScale(i) * (1 + 0.14 * hoverAnim[i]);
+            if (overlayMode && i != hover)
+                continue;
+            double k = introScale(i) * (1 + 0.14 * (renderingLayer ? 0 : hoverAnim[i]));
             if (k <= 0.01)
                 continue;
             if (!inView(x[i], y[i]))
@@ -754,9 +940,7 @@ public final class GraphView extends JComponent {
             g.setStroke(new BasicStroke(5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g.setColor(Theme.alpha(base, 40));
             g.draw(new Ellipse2D.Double(x[i] - rr, y[i] - rr, 2 * rr, 2 * rr));
-            int maxF = 1;
-            for (int f : friends)
-                maxF = Math.max(maxF, f);
+            int maxF = maxFriends();
             double sweep = 360.0 * Math.max(0.08, (double) friends[i] / maxF) * Math.min(1, introScale(i));
             g.setColor(base);
             g.draw(new Arc2D.Double(x[i] - rr, y[i] - rr, 2 * rr, 2 * rr, 90, -sweep, Arc2D.OPEN));
@@ -782,7 +966,7 @@ public final class GraphView extends JComponent {
             g.drawString(cnt, (float) (bx - g.getFontMetrics().stringWidth(cnt) / 2.0), (float) (by + 3.8));
             g.setFont(getFont().deriveFont(Font.BOLD, 13f));
 
-            if (labelsOk || i == hover || hi[i] || i == selected) { // plain label with a halo
+            if (labelsOk || (!renderingLayer && i == hover) || hi[i] || i == selected) { // plain label with a halo
                 double tx0 = x[i] - fm.stringWidth(nm) / 2.0, ty0 = y[i] + r + 18;
                 g.setColor(Theme.alpha(Theme.dark ? new Color(0x0d1119) : new Color(0xf6f7fb), 230));
                 for (int ox = -2; ox <= 2; ox += 2)
@@ -892,6 +1076,44 @@ public final class GraphView extends JComponent {
         miniOx = mx + mw / 2.0 - (minX + maxX) / 2 * miniScale;
         miniOy = my + mh / 2.0 - (minY + maxY) / 2 * miniScale;
 
+        long key = miniOx * 31 > 0 ? 1 : 2;
+        key = key * 31 + Double.doubleToLongBits(miniOx) * 17 + Double.doubleToLongBits(miniOy) + mx * 7 + my;
+        key = key * 31 + Double.doubleToLongBits(miniScale) + System.identityHashCode(cur()) + (Theme.dark ? 5 : 0);
+        for (int i = 0; i < n; i++) {
+            key = key * 31 + Double.doubleToLongBits(x[i]);
+            key = key * 31 + Double.doubleToLongBits(y[i]);
+        }
+        if (miniImg == null || miniKey != key || miniImg.getWidth() != mw || miniImg.getHeight() != mh) {
+            if (miniImg == null || miniImg.getWidth() != mw || miniImg.getHeight() != mh)
+                miniImg = new java.awt.image.BufferedImage(mw, mh, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+            Graphics2D ig = miniImg.createGraphics();
+            ig.setComposite(AlphaComposite.Clear);
+            ig.fillRect(0, 0, mw, mh);
+            ig.setComposite(AlphaComposite.SrcOver);
+            ig.setRenderingHints(g.getRenderingHints());
+            ig.translate(-mx, -my);
+            drawMinimapBody(ig, mx, my, mw, mh);
+            ig.dispose();
+            miniKey = key;
+        }
+        g.drawImage(miniImg, mx, my, null);
+        // the part of the world you are looking at
+        int vw = getWidth() - padL - padR, vh = getHeight() - padT - padB;
+        double cx = (padL + vw / 2.0 - getWidth() / 2.0 - tx) / scale,
+                cy = (padT + vh / 2.0 - getHeight() / 2.0 - ty) / scale;
+        double rw = vw / scale * miniScale, rh = vh / scale * miniScale;
+        g.setColor(Theme.alpha(Theme.accent(), 40));
+        Rectangle2D view = new Rectangle2D.Double(miniOx + cx * miniScale - rw / 2, miniOy + cy * miniScale - rh / 2,
+                rw, rh);
+        g.fill(view);
+        g.setColor(Theme.accent());
+        g.draw(view);
+    }
+
+    private java.awt.image.BufferedImage miniImg;
+    private long miniKey;
+
+    private void drawMinimapBody(Graphics2D g, int mx, int my, int mw, int mh) {
         g.setColor(Theme.alpha(Theme.surface(), 235));
         g.fillRoundRect(mx, my, mw, mh, 18, 18);
         g.setColor(Theme.border());
@@ -908,18 +1130,6 @@ public final class GraphView extends JComponent {
             g.setColor(nodeColor(i));
             g.fill(new Ellipse2D.Double(miniOx + x[i] * miniScale - 3, miniOy + y[i] * miniScale - 3, 6, 6));
         }
-        // the part of the world you are looking at
-        int vw = getWidth() - padL - padR, vh = getHeight() - padT - padB;
-        double cx = (padL + vw / 2.0 - getWidth() / 2.0 - tx) / scale,
-                cy = (padT + vh / 2.0 - getHeight() / 2.0 - ty) / scale;
-        double rw = vw / scale * miniScale, rh = vh / scale * miniScale;
-        g.setColor(Theme.alpha(Theme.accent(), 40));
-        Rectangle2D view = new Rectangle2D.Double(miniOx + cx * miniScale - rw / 2, miniOy + cy * miniScale - rh / 2,
-                rw, rh);
-        g.fill(view);
-        g.setColor(Theme.accent());
-        g.draw(view);
-        g.setClip(oldClip);
     }
 
     private void curvedArrow(Graphics2D g, int a, int b, Color c) {
@@ -942,6 +1152,7 @@ public final class GraphView extends JComponent {
 
     @Override
     public void removeNotify() {
+        layerTimer.stop();
         sim.stop();
         anim.stop();
         super.removeNotify();
